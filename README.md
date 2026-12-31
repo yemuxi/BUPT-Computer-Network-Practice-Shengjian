@@ -1,14 +1,58 @@
-# BUPT-Computer-Network-Practice-声间通话
+<p align="center">
+  <img src="docs/header.svg" width="100%" alt="BUPT 计算机网络实践｜声间通话 Shengjian · 基于 SIP/RTP 的局域网音视频客户端">
+</p>
 
-**BUPT 计算机网络实践｜基于 SIP/RTP 的局域网音视频客户端**
+<p align="center">
+  <a href="https://github.com/yemuxi/BUPT-Computer-Network-Practice-Shengjian/releases/latest"><img alt="Release v1.0.0" src="https://img.shields.io/badge/Release-v1.0.0-087f70?logo=github"></a>
+  <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-1176bd">
+  <img alt="C++17" src="https://img.shields.io/badge/C%2B%2B-17-2765a1?logo=cplusplus">
+  <img alt="Qt 6.12.1" src="https://img.shields.io/badge/Qt-6.12.1-248347?logo=qt">
+  <img alt="PJSIP 2.18" src="https://img.shields.io/badge/PJSIP-2.18-6751ac">
+  <img alt="FFmpeg 7.1.1" src="https://img.shields.io/badge/FFmpeg-7.1.1-16804a?logo=ffmpeg">
+  <a href="声间通话/tests/"><img alt="Python 3 回环测试" src="https://img.shields.io/badge/Python-3%20Tests-3977a6?logo=python"></a>
+</p>
 
-**中文标签**　`北京邮电大学` `计算机网络实践` `局域网通信` `网络电话` `语音通话` `视频通话` `分机互拨` `音视频传输`
+<p align="center">
+  <a href="https://github.com/yemuxi/BUPT-Computer-Network-Practice-Shengjian/releases/latest/download/Shengjian-Setup-x64.exe"><b>下载 Windows 安装版</b></a>　·　
+  <a href="https://github.com/yemuxi/BUPT-Computer-Network-Practice-Shengjian/releases/latest/download/Shengjian-Windows-x64.zip">免安装 ZIP</a>　·　
+  <a href="#通话演示">通话演示</a>　·　
+  <a href="#快速启动">快速启动</a>　·　
+  <a href="#从源码构建">源码构建</a>
+</p>
 
-**GitHub Topics**　`bupt` `computer-network` `voip` `sip` `rtp` `pjsip` `qt6` `cpp` `video-call` `audio-call` `freeswitch` `windows`
+# BUPT 计算机网络实践｜声间通话
 
-声间通话是为北京邮电大学（BUPT）计算机网络实践课程开发的 Windows 桌面应用。两台电脑连入同一局域网，交换各自的通话地址，就能进行一对一语音和视频通话。有 FreeSWITCH 服务器时，也可以注册分机，像拨电话一样输入号码呼叫。
+**声间通话**是北京邮电大学计算机网络实践课程的一款 Windows 局域网音视频客户端。两台电脑连入同一局域网，输入对方的 `IP:端口` 即可通话。有 FreeSWITCH 服务器时，也可以注册分机，直接拨号。
 
-项目使用 C++17 和 Qt 6 实现桌面界面与通话控制，通过 PJSUA2 接入 PJSIP 协议栈。客户端负责网卡与端口选择、分机注册、来电与呼叫状态管理、麦克风控制、摄像头预览及远端画面显示。
+## 通话演示
+
+**[打开交互演示文件](docs/demo.html)**，点击右上角的 **Download raw file** 下载，用浏览器打开。试试甲方呼叫、乙方接听，再切换静音和视频，观察两条媒体线路的变化。演示为离线模拟，不采集音视频。
+
+<details>
+<summary><b>① 点击展开 · 从拨号到接听，双方交换了什么？</b></summary>
+
+| 方向 | SIP 消息 | 你在客户端看到的变化 |
+| --- | --- | --- |
+| 甲 → 乙 | `INVITE + SDP` | 甲方发起呼叫，提出音视频参数 |
+| 乙 → 甲 | `180 Ringing` | 乙方响铃，甲方等待接听 |
+| 乙 → 甲 | `200 OK + SDP` | 乙方接听，返回协商结果 |
+| 甲 → 乙 | `ACK` | 确认接通，进入通话页面 |
+
+</details>
+
+<details>
+<summary><b>② 点击展开 · 甲方静音后，还能听见乙方吗？</b></summary>
+
+能。甲方静音只关闭本端麦克风的声音发送，乙方的语音仍能传入。甲方还可以继续发送摄像头画面。点击「恢复麦克风」即可重新说话。
+
+</details>
+
+<details>
+<summary><b>③ 点击展开 · 取消呼叫和挂断有什么区别？</b></summary>
+
+对方仍在响铃时，主叫发送 `CANCEL` 撤回呼叫。已经接通时，任一端发送 `BYE` 结束会话。可以在 Wireshark 中用 `sip` 过滤并对比两次操作。
+
+</details>
 
 ## 下载与安装
 
@@ -73,7 +117,7 @@ Set-Location .\声间通话
 
 首次构建需要联网。脚本下载并校验 FFmpeg 7.1.1 和 SDL2 2.32.10，编译 PJPROJECT 与客户端，再部署 Qt 依赖。构建成功后执行 `.\out-vs\Release\Shengjian.exe`。
 
-安装 Python 3 后，可在「声间通话」目录下构建测试驱动，运行双客户端回环测试。
+Python 3 仅用于测试。安装后，可在「声间通话」目录下构建测试驱动，运行双客户端回环测试。
 
 ```powershell
 .\build.cmd test
@@ -90,3 +134,12 @@ python .\tests\video_loopback.py .\out-vs\Release\phone_driver.exe
 ## 制作安装包
 
 构建完成后在「声间通话」目录执行 `.\package.ps1` 生成 dist。使用 Inno Setup 6.7.3，在编译器 Languages 目录放入 [ChineseSimplified.isl](https://github.com/jrsoftware/issrc/blob/main/Files/Languages/ChineseSimplified.isl)，打开仓库根目录的 [Shengjian.iss](Shengjian.iss) 编译。发行 ZIP 在 dist 基础上附带 [第三方说明](THIRD_PARTY.md) 和 Qt-LGPL-3.0.txt。安装脚本中的运行库版本对应本版随附的 VC++ 14.50.35719。
+
+<details>
+<summary>项目标签 · 中文 / English</summary>
+
+`北京邮电大学` `计算机网络实践` `局域网通信` `网络电话` `语音通话` `视频通话` `分机互拨` `音视频传输`
+
+`bupt` `computer-network` `voip` `sip` `rtp` `pjsip` `qt6` `cpp` `video-call` `audio-call` `freeswitch` `windows`
+
+</details>

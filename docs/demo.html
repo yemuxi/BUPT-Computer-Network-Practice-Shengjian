@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>声间通话 · SIP 直拨演示</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#081329;color:#edf6ff;font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif}main{max-width:940px;margin:6vh auto;padding:24px}small,b{color:#65e8cd;letter-spacing:1px}h1{margin:8px 0 0;font-size:clamp(25px,5vw,40px)}p{color:#acc5dc;margin:5px 0 22px}
+section{display:grid;grid-template-columns:1fr minmax(90px,1fr) 1fr;align-items:center;padding:36px 16px;text-align:center;background:linear-gradient(120deg,#11233c,#0f3548);border-radius:20px}
+strong{display:block;font-size:clamp(18px,3vw,26px)}#flow{color:#66ebcf;font:600 15px monospace;overflow:hidden}i{display:block;height:3px;background:#326380;margin:10px 0}i.on{background:repeating-linear-gradient(90deg,#326380 0 30px,#67f3cb 30px 45px);animation:travel .9s infinite linear}#back.on{animation-direction:reverse}@keyframes travel{to{background-position:45px}}@media(prefers-reduced-motion:reduce){i.on{animation:none}}
+nav{display:flex;flex-wrap:wrap;gap:9px;margin:20px 0}button{border:1px solid #345673;border-radius:10px;background:#132d49;color:white;padding:10px 17px;font:inherit;cursor:pointer}button:first-child{background:#65e8cd;color:#08203b;font-weight:bold}button:disabled{opacity:.38;cursor:default}button:not(:disabled):hover{border-color:white}#end{color:#ffaba9}ol{padding-left:27px;color:#c1daef}li{padding:6px 0;border-bottom:1px solid #203754}li:last-child{color:#73eed7}h2{font-size:19px} @media(max-width:520px){main{padding:14px}section{padding:28px 3px;font-size:13px}button{padding:8px 10px}}
+</style><main>
+<small>BUPT 计算机网络实践　/　声间通话</small><h1>一次直拨，发生了什么？</h1>
+<p>依次操作甲、乙两端，观察 SIP 消息和 RTP 媒体方向。离线模拟，不访问摄像头、麦克风或网络。</p>
+<section><div><strong>甲 · 1001</strong><span id="a"></span></div><div id="flow"><i id="out"></i><span id="media"></span><i id="back"></i></div><div><strong>乙 · 1002</strong><span id="b"></span></div></section>
+<nav><button id="call">甲发起呼叫</button><button id="answer">乙接听</button><button id="mute"></button><button id="cam"></button><button id="end"></button><button id="reset">重置</button></nav>
+<h2>信令与媒体记录</h2><ol aria-live="polite"></ol>
+</main><script>
+const el=id=>document.getElementById(id), list=document.querySelector('ol');
+let state=0, muted=false, video=false;
+function log(message){const line=document.createElement('li');line.textContent=message;list.append(line)}
+function draw(){
+ const live=state===2;
+ el('a').textContent=live?(muted?'麦克风静音':'通话中'):(state?'等待接听':'待机');
+ el('b').textContent=live?(video?'接收甲的视频':'通话中'):(state?'响铃中':'待机');
+ el('media').textContent=live?(video?'RTP + 视频':'RTP 语音'):(state?'SIP →':'· · ·');
+ el('out').className=live&&(!muted||video)?'on':'';
+ el('back').className=live?'on':'';
+ el('call').disabled=state!==0;el('answer').disabled=state!==1;
+ el('mute').disabled=el('cam').disabled=!live;el('end').disabled=!state;
+ el('mute').textContent=muted?'甲恢复麦克风':'甲静音';el('cam').textContent=video?'甲关闭视频':'甲开启视频';el('end').textContent=state===1?'甲取消':'甲挂断';
+}
+el('call').onclick=()=>{state=1;log('甲 → 乙　INVITE + SDP　发起会话，提出音视频参数');log('乙 → 甲　180 Ringing　乙方响铃');draw()};
+el('answer').onclick=()=>{state=2;log('乙 → 甲　200 OK + SDP　接受呼叫并确认媒体参数');log('甲 → 乙　ACK　确认接通，双方开始传送语音');draw()};
+el('mute').onclick=()=>{muted=!muted;log(muted?'甲停止发送麦克风声音，仍能听到乙。图中线条表示有效媒体内容。':'甲恢复发送麦克风声音');draw()};
+el('cam').onclick=()=>{video=!video;log(video?'甲 → 乙　通过已协商的视频通道发送画面':'甲关闭画面，语音状态保持不变');draw()};
+el('end').onclick=()=>{log(state===1?'甲取消呼叫　CANCEL → 200 OK，原 INVITE 收到 487，甲回复 ACK':'甲 → 乙　BYE　乙回复 200 OK，结束通话');state=0;muted=video=false;draw()};
+el('reset').onclick=()=>{list.replaceChildren();state=0;muted=video=false;draw()};draw()
+</script></html>
