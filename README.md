@@ -89,6 +89,14 @@
 
 运行包只包含客户端。请先准备已配置分机和拨号路由的 FreeSWITCH 服务器。两端进入「分机账号设置」，填写相同的服务器地址及各自的分机号和密码，点击「注册分机」。双方显示「已注册」后，假设甲为 `1001`、乙为 `1002`，甲输入 `1002` 即可呼叫乙。视频能否接通还取决于服务器的媒体与编解码配置。
 
+## 项目成员 · Contributors
+
+| [<img src="https://avatars.githubusercontent.com/u/119296915?s=128" width="64" alt="yemuxi">](https://github.com/yemuxi) | [<img src="https://avatars.githubusercontent.com/u/116145520?s=128" width="64" alt="ZYP123678">](https://github.com/ZYP123678) |
+| :---: | :---: |
+| [@yemuxi](https://github.com/yemuxi) | [@ZYP123678](https://github.com/ZYP123678) |
+
+两位成员共同参与了北京邮电大学计算机网络实践课程项目「声间通话」。
+
 ## 仓库内容
 
 | 路径 | 内容 |
