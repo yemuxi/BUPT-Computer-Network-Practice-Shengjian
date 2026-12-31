@@ -1,0 +1,11 @@
+/pjproject-2.18/
+**/.qtcreator/
+**/.vs/
+**/__pycache__/
+*.pyc
+*.user
+*.pcap
+*.pcapng
+*.zip
+*.exe
+*.pdb
